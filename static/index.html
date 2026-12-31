@@ -27,7 +27,8 @@
 <footer><span>Made with love, to keep her voice close.</span><span>GG Voicemails</span></footer>
 <script>
 (() => {
- const API = "https://gg-voicemails.onrender.com";
+ const API = "https://qezrkhosfxibxcwfgipz.supabase.co/functions/v1/public-voicemails";
+ const API_KEY = "sb_publishable_WnCe4Pt83Zh2b0ejXGaMfA_Is-w85T7";
  const host = document.getElementById("recordings");
  const count = document.getElementById("count");
  let loaded = false;
@@ -37,7 +38,7 @@
    count.textContent = "Loading recordings…";
    host.innerHTML = '<div class="empty-state"><div class="record-icon" aria-hidden="true">♫</div><h3>Gathering the voicemails.</h3><p>The collection may take a moment to wake up.</p></div>';
    try {
-     const response = await fetch(API + "/api/voicemails", {cache:"no-store"});
+     const response = await fetch(API, {cache:"no-store", headers:{"apikey":API_KEY}});
      const items = await response.json();
      if (!response.ok) throw new Error(items.error || "Recordings are temporarily unavailable.");
      count.textContent = items.length + " " + (items.length === 1 ? "voicemail" : "voicemails");
