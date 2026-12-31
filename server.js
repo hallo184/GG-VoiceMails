@@ -130,7 +130,8 @@ app.delete("/api/admin/voicemails/:id", adminOnly, async (req, res) => {
     res.json({ ok: true });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
-app.get("/api/voicemails", async (_req, res) => {\n  res.set("Access-Control-Allow-Origin", "*");
+app.get("/api/voicemails", async (_req, res) => {
+  res.set("Access-Control-Allow-Origin", "*");
   try {
     const rows = await sb("/rest/v1/voicemails?select=id,title,recorded_at,description,storage_path&published=eq.true&order=recorded_at.desc.nullslast,created_at.desc");
     const recordings = await Promise.all(rows.map(async row => {
