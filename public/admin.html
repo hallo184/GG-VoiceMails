@@ -1,3 +1,37 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin · GG Voicemails</title><link rel="stylesheet" href="/styles.css"></head>
-<body><header class="topbar"><a class="wordmark" href="/">GG <span>Voicemails</span></a><a class="admin-link" href="/">View website</a></header><main class="admin-main"><p class="eyebrow left">PRIVATE AREA</p><h1>Recording room</h1><p class="intro">The private place to add and manage GG's voicemails.</p><div class="setup-note"><h2>Admin access is being connected.</h2><p>This page will be protected by a private administrator sign-in before uploads are enabled. No public visitor can upload recordings.</p></div></main></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin · GG Voicemails</title><link rel="stylesheet" href="/styles.css">
+<style>
+.admin-main{max-width:620px;margin:8vh auto;padding:0 24px}.admin-panel{margin-top:34px;padding:30px;border:1px solid #e7dfd3;border-radius:16px;background:#fffdf9}
+.admin-panel label{display:block;margin:18px 0 7px;font-size:13px;color:#766b5d}.admin-panel input{box-sizing:border-box;width:100%;padding:14px;border:1px solid #ded5c9;border-radius:8px;background:#fff;font:inherit}
+.admin-panel button{margin-top:22px;padding:14px 20px;border:0;border-radius:8px;background:#5e4c3b;color:white;font:inherit;cursor:pointer;width:100%}
+.admin-message{min-height:22px;color:#8b4c3c;font-size:14px}.admin-hidden{display:none}.admin-panel .quiet{color:#786f64;font-size:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<header class="topbar"><a class="wordmark" href="/">GG <span>Voicemails</span></a><a class="admin-link" href="/">View website</a></header>
+<main class="admin-main">
+<p class="eyebrow left">PRIVATE AREA</p><h1>Recording room</h1>
+<p class="intro">A quiet place to care for GG's voicemail collection.</p>
+<section class="admin-panel" id="loginPanel">
+<h2>Administrator sign in</h2><p class="quiet">This area is only for the person managing the recordings.</p>
+<form id="loginForm">
+<label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+<button type="submit">Sign in</button><p class="admin-message" id="message" role="status"></p>
+</form></section>
+<section class="admin-panel admin-hidden" id="signedIn">
+<h2>You're signed in.</h2><p class="quiet">Your administrator access is active. The recording upload and library manager will appear here once cloud audio storage is connected.</p>
+<button id="logoutButton" type="button">Sign out</button>
+</section>
+</main>
+<script>
+const loginPanel=document.getElementById("loginPanel"), signedIn=document.getElementById("signedIn"), message=document.getElementById("message");
+async function checkSession(){try{const r=await fetch("/api/admin/session");if(r.ok){loginPanel.classList.add("admin-hidden");signedIn.classList.remove("admin-hidden")}}catch{}}
+document.getElementById("loginForm").addEventListener("submit",async e=>{e.preventDefault();message.textContent="Signing in…";try{const r=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:document.getElementById("email").value,password:document.getElementById("password").value})});const data=await r.json();if(!r.ok)throw new Error(data.error||"Unable to sign in.");message.textContent="";loginPanel.classList.add("admin-hidden");signedIn.classList.remove("admin-hidden")}catch(err){message.textContent=err.message}});
+document.getElementById("logoutButton").addEventListener("click",async()=>{await fetch("/api/admin/logout",{method:"POST"});signedIn.classList.add("admin-hidden");loginPanel.classList.remove("admin-hidden");document.getElementById("password").value=""});
+checkSession();
+</script>
+</body></html>
