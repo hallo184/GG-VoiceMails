@@ -1,37 +1,38 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Admin · GG Voicemails</title><link rel="stylesheet" href="/styles.css">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f0e6"><title>Recording room · GG Voicemails</title><link rel="stylesheet" href="/styles.css">
 <style>
-.admin-main{max-width:620px;margin:8vh auto;padding:0 24px}.admin-panel{margin-top:34px;padding:30px;border:1px solid #e7dfd3;border-radius:16px;background:#fffdf9}
-.admin-panel label{display:block;margin:18px 0 7px;font-size:13px;color:#766b5d}.admin-panel input{box-sizing:border-box;width:100%;padding:14px;border:1px solid #ded5c9;border-radius:8px;background:#fff;font:inherit}
-.admin-panel button{margin-top:22px;padding:14px 20px;border:0;border-radius:8px;background:#5e4c3b;color:white;font:inherit;cursor:pointer;width:100%}
-.admin-message{min-height:22px;color:#8b4c3c;font-size:14px}.admin-hidden{display:none}.admin-panel .quiet{color:#786f64;font-size:14px;line-height:1.6}
-</style>
-</head>
+.admin-main{width:min(760px,100%);margin:clamp(36px,7vh,76px) auto;padding:0 20px 70px}.admin-main h1{font-size:clamp(40px,9vw,62px);margin:12px 0}.admin-main .intro{margin:0}.admin-panel{margin-top:26px;padding:clamp(20px,5vw,32px);border:1px solid var(--line);background:var(--paper2);border-radius:5px}.admin-panel h2{font:500 25px "Playfair Display",serif;margin:0 0 8px}.quiet{font-size:13px;line-height:1.7;color:var(--muted)}.admin-panel label{display:block;margin:18px 0 7px;font-size:12px;color:var(--brown)}.admin-panel input,.admin-panel textarea{display:block;width:100%;min-height:48px;padding:13px;border:1px solid var(--line);border-radius:4px;background:white;color:var(--ink);font:16px "DM Sans",sans-serif}.admin-panel textarea{min-height:88px;resize:vertical}.admin-panel input[type=file]{padding:10px;font-size:13px}.admin-panel input[type=checkbox]{display:inline-block;width:20px;min-height:20px;vertical-align:middle;margin:0 8px 0 0;accent-color:var(--brown)}.check-label{display:flex!important;align-items:center;gap:8px}.admin-panel button{min-height:48px;padding:13px 18px;border:0;border-radius:4px;background:var(--ink);color:white;font:500 13px "DM Sans",sans-serif;cursor:pointer}.admin-panel button.secondary{background:transparent;color:var(--ink);border:1px solid var(--line)}.admin-panel button.danger{background:transparent;color:#965f50;border:1px solid #d9bdb3}.full{width:100%;margin-top:20px}.admin-message{min-height:22px;color:#8b4c3c;font-size:13px;line-height:1.5}.admin-hidden{display:none!important}.record-row{padding:18px 0;border-top:1px solid var(--line)}.record-row:first-child{border-top:0}.record-row h3{font:500 20px "Playfair Display",serif;margin:0 0 5px}.record-meta{font-size:11px;color:var(--muted);margin-bottom:12px}.record-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.record-actions button{min-height:42px}.status{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--brown)}@media(max-width:480px){.topbar{height:64px}.admin-panel{padding:19px}.record-actions button{flex:1 1 40%}}
+</style></head>
 <body>
 <header class="topbar"><a class="wordmark" href="/">GG <span>Voicemails</span></a><a class="admin-link" href="/">View website</a></header>
-<main class="admin-main">
-<p class="eyebrow left">PRIVATE AREA</p><h1>Recording room</h1>
-<p class="intro">A quiet place to care for GG's voicemail collection.</p>
-<section class="admin-panel" id="loginPanel">
-<h2>Administrator sign in</h2><p class="quiet">This area is only for the person managing the recordings.</p>
-<form id="loginForm">
+<main class="admin-main"><p class="eyebrow left">PRIVATE AREA</p><h1>Recording room</h1><p class="intro">A quiet place to care for GG's voicemail collection.</p>
+<section class="admin-panel" id="loginPanel"><h2>Administrator sign in</h2><p class="quiet">This area is only for the person managing the recordings.</p><form id="loginForm">
 <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
 <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
-<button type="submit">Sign in</button><p class="admin-message" id="message" role="status"></p>
-</form></section>
-<section class="admin-panel admin-hidden" id="signedIn">
-<h2>You're signed in.</h2><p class="quiet">Your administrator access is active. The recording upload and library manager will appear here once cloud audio storage is connected.</p>
-<button id="logoutButton" type="button">Sign out</button>
-</section>
-</main>
+<button class="full" type="submit">Sign in</button><p class="admin-message" id="loginMessage" role="status"></p></form></section>
+<div id="manager" class="admin-hidden">
+<section class="admin-panel"><h2>Add a voicemail</h2><p class="quiet">Upload the original M4A recording. Files are stored privately until you publish them.</p>
+<form id="uploadForm" enctype="multipart/form-data">
+<label for="title">Recording title</label><input id="title" name="title" maxlength="100" placeholder="A little hello from GG" required>
+<label for="recorded_at">Date (optional)</label><input id="recorded_at" name="recorded_at" type="date">
+<label for="description">A note (optional)</label><textarea id="description" name="description" maxlength="500" placeholder="A little context about this voicemail…"></textarea>
+<label for="audio">M4A audio file</label><input id="audio" name="audio" type="file" accept=".m4a,audio/mp4,audio/x-m4a" required>
+<label class="check-label"><input name="published" type="checkbox" value="true"> Publish so everyone can listen</label>
+<button class="full" type="submit">Upload voicemail</button><p class="admin-message" id="uploadMessage" role="status"></p></form></section>
+<section class="admin-panel"><h2>Your recordings</h2><p class="quiet">Unpublished recordings remain private. Publish or unpublish any recording below.</p><div id="recordings"><p class="quiet">Loading recordings…</p></div><p class="admin-message" id="listMessage" role="status"></p></section>
+<button id="logoutButton" class="secondary full" type="button">Sign out</button>
+</div></main>
 <script>
-const loginPanel=document.getElementById("loginPanel"), signedIn=document.getElementById("signedIn"), message=document.getElementById("message");
-async function checkSession(){try{const r=await fetch("/api/admin/session");if(r.ok){loginPanel.classList.add("admin-hidden");signedIn.classList.remove("admin-hidden")}}catch{}}
-document.getElementById("loginForm").addEventListener("submit",async e=>{e.preventDefault();message.textContent="Signing in…";try{const r=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:document.getElementById("email").value,password:document.getElementById("password").value})});const data=await r.json();if(!r.ok)throw new Error(data.error||"Unable to sign in.");message.textContent="";loginPanel.classList.add("admin-hidden");signedIn.classList.remove("admin-hidden")}catch(err){message.textContent=err.message}});
-document.getElementById("logoutButton").addEventListener("click",async()=>{await fetch("/api/admin/logout",{method:"POST"});signedIn.classList.add("admin-hidden");loginPanel.classList.remove("admin-hidden");document.getElementById("password").value=""});
+const $=id=>document.getElementById(id), loginPanel=$("loginPanel"), manager=$("manager");
+async function api(url,options={}){const r=await fetch(url,options);const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||"Something went wrong.");return data}
+function showManager(){loginPanel.classList.add("admin-hidden");manager.classList.remove("admin-hidden");loadRecordings()}
+async function checkSession(){try{await api("/api/admin/session");showManager()}catch{}}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginMessage").textContent="Signing in…";try{await api("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:$("email").value,password:$("password").value})});$("loginMessage").textContent="";showManager()}catch(err){$("loginMessage").textContent=err.message}});
+$("uploadForm").addEventListener("submit",async e=>{e.preventDefault();$("uploadMessage").textContent="Uploading your recording…";try{const data=await api("/api/admin/voicemails",{method:"POST",body:new FormData(e.currentTarget)});$("uploadMessage").textContent="Voicemail uploaded.";e.currentTarget.reset();await loadRecordings()}catch(err){$("uploadMessage").textContent=err.message}});
+async function loadRecordings(){const host=$("recordings");host.innerHTML='<p class="quiet">Loading…</p>';try{const items=await api("/api/admin/voicemails");if(!items.length){host.innerHTML='<p class="quiet">No recordings yet. Your first upload will appear here.</p>';return}host.innerHTML="";items.forEach(item=>{const row=document.createElement("article");row.className="record-row";const h=document.createElement("h3");h.textContent=item.title;const meta=document.createElement("div");meta.className="record-meta";meta.textContent=(item.recorded_at||"Date not added")+" · "+(item.published?"Published":"Unpublished");const note=document.createElement("p");note.className="quiet";note.textContent=item.description||"";const actions=document.createElement("div");actions.className="record-actions";const toggle=document.createElement("button");toggle.className="secondary";toggle.textContent=item.published?"Unpublish":"Publish";toggle.onclick=()=>changeItem(item.id,{published:!item.published});const edit=document.createElement("button");edit.className="secondary";edit.textContent="Edit details";edit.onclick=()=>editItem(item);const del=document.createElement("button");del.className="danger";del.textContent="Delete";del.onclick=()=>deleteItem(item.id,item.title);actions.append(toggle,edit,del);row.append(h,meta,note,actions);host.append(row)})}catch(err){host.textContent=err.message}}
+async function changeItem(id,body){try{await api("/api/admin/voicemails/"+id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});await loadRecordings()}catch(e){$("listMessage").textContent=e.message}}
+async function editItem(item){const title=prompt("Recording title:",item.title);if(title===null)return;const description=prompt("Short note:",item.description||"");if(description===null)return;const date=prompt("Date (YYYY-MM-DD), or leave blank:",item.recorded_at||"");if(date===null)return;await changeItem(item.id,{title,description,recorded_at:date})}
+async function deleteItem(id,title){if(!confirm('Delete "'+title+'" permanently?'))return;try{await api("/api/admin/voicemails/"+id,{method:"DELETE"});await loadRecordings()}catch(e){$("listMessage").textContent=e.message}}
+$("logoutButton").onclick=async()=>{await fetch("/api/admin/logout",{method:"POST"});manager.classList.add("admin-hidden");loginPanel.classList.remove("admin-hidden");$("password").value=""};
 checkSession();
-</script>
-</body></html>
+</script></body></html>
