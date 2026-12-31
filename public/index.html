@@ -1,32 +1,22 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f0e6">
-  <meta name="description" content="A collection of our favorite voicemails from GG.">
-  <title>GG Voicemails</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
-</head>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f0e6"><meta name="description" content="A collection of our favorite voicemails from GG.">
+<title>GG Voicemails</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css">
+<style>
+.hero{min-height:min(720px,calc(100svh - 76px));padding:clamp(70px,12vh,125px) 22px 75px}.library{scroll-margin-top:20px}.recording-list{display:grid;gap:14px;margin-top:36px}.audio-card{padding:22px 24px;border:1px solid var(--line);background:rgba(255,255,255,.32);display:grid;grid-template-columns:1fr;gap:14px}.audio-title{font:500 23px "Playfair Display",serif;margin:0 0 5px}.audio-date,.audio-note{font-size:12px;color:var(--muted);line-height:1.7;margin:0}.audio-card audio{width:100%;height:44px;accent-color:var(--brown)}.loading-note{color:var(--muted);font-size:13px;line-height:1.7}@media(min-width:650px){.audio-card{grid-template-columns:minmax(0,1fr) minmax(240px,42%);align-items:center}.audio-card .audio-copy{grid-column:1}.audio-card audio{grid-column:2;grid-row:1/3}}
+</style></head>
 <body>
-  <header class="topbar"><a class="wordmark" href="/">GG <span>Voicemails</span></a><a class="admin-link" href="/admin">Admin</a></header>
-  <main>
-    <section class="hero">
-      <div class="eyebrow"><span class="small-line"></span> A LITTLE PLACE FOR HER VOICE <span class="small-line"></span></div>
-      <h1>GG <em>Ann Gerould</em></h1>
-      <p class="dedication">These are our favoitte voicemails.</p>
-      <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <p class="intro">The little calls, the unexpected messages, and the moments we want to keep close.</p>
-      <a class="listen-button" href="#voicemails">Listen to the voicemails <span aria-hidden="true">↓</span></a>
-    </section>
-    <section class="library" id="voicemails">
-      <div class="section-heading"><div><p class="eyebrow left">THE COLLECTION</p><h2>Her voice, remembered.</h2></div><span class="count" id="count">A growing collection</span></div>
-      <div class="empty-state"><div class="record-icon" aria-hidden="true">♫</div><h3>The first voicemail is waiting.</h3><p>Recordings will appear here as they are added.</p></div>
-    </section>
-  </main>
-  <footer><span>Made with love, to keep her voice close.</span><span>GG Voicemails</span></footer>
-</body>
-</html>
+<header class="topbar"><a class="wordmark" href="/">GG <span>Voicemails</span></a><a class="admin-link" href="/admin">Admin</a></header>
+<main><section class="hero"><div class="eyebrow"><span class="small-line"></span>A LITTLE PLACE FOR HER VOICE<span class="small-line"></span></div>
+<h1>GG <em>Ann Gerould</em></h1><p class="dedication">These are our favoitte voicemails.</p>
+<div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<p class="intro">The little calls, the unexpected messages, and the moments we want to keep close.</p><a class="listen-button" href="#voicemails">Listen to the voicemails <span aria-hidden="true">↓</span></a></section>
+<section class="library" id="voicemails"><div class="section-heading"><div><p class="eyebrow left">THE COLLECTION</p><h2>Her voice, remembered.</h2></div><span class="count" id="count">Loading recordings</span></div>
+<div class="recording-list" id="recordings" aria-live="polite"><div class="empty-state"><div class="record-icon" aria-hidden="true">♫</div><h3>Gathering the voicemails.</h3><p>Please wait a moment.</p></div></div></section></main>
+<footer><span>Made with love, to keep her voice close.</span><span>GG Voicemails</span></footer>
+<script>
+(async()=>{const host=document.getElementById("recordings"),count=document.getElementById("count");try{const response=await fetch("/api/voicemails",{cache:"no-store"});const items=await response.json();if(!response.ok)throw new Error(items.error||"Recordings are temporarily unavailable.");count.textContent=items.length+" "+(items.length===1?"voicemail":"voicemails");if(!items.length){host.innerHTML='<div class="empty-state"><div class="record-icon" aria-hidden="true">♫</div><h3>The first voicemail is waiting.</h3><p>Recordings will appear here as they are added.</p></div>';return}host.innerHTML="";items.forEach(item=>{const card=document.createElement("article");card.className="audio-card";const copy=document.createElement("div");copy.className="audio-copy";const title=document.createElement("h3");title.className="audio-title";title.textContent=item.title;const date=document.createElement("p");date.className="audio-date";date.textContent=item.recorded_at?new Date(item.recorded_at+"T12:00:00").toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"}):"";const note=document.createElement("p");note.className="audio-note";note.textContent=item.description||"";copy.append(title,date,note);const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=item.audio_url;audio.setAttribute("aria-label","Play "+item.title);card.append(copy,audio);host.append(card)})}catch(e){count.textContent="The collection";host.innerHTML='<div class="empty-state"><div class="record-icon" aria-hidden="true">♫</div><h3>We could not load the recordings.</h3><p>Please try again in a little while.</p></div>';console.error(e)}})();
+</script></body></html>
