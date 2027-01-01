@@ -158,7 +158,7 @@
      for(let i=0;i<36;i++){const line=document.createElement("span");line.className="audio-visualizer-bar";visualizer.append(line);bars.push(line);}
      bar.append(visualizer,timeline,timeRow);
      player.append(play,bar,audio);
-     let audioContext=null, analyser=null, frequencyData=null, sourceNode=null, visualizerFrame=0;
+     let audioContext=null, analyser=null, waveformData=null, sourceNode=null, visualizerFrame=0;
      const setupVisualizer = async () => {
        try {
          const AudioContextClass=window.AudioContext||window.webkitAudioContext;
@@ -166,9 +166,9 @@
          if(!audioContext){
            audioContext=new AudioContextClass();
            analyser=audioContext.createAnalyser();
-           analyser.fftSize=128;
-           analyser.smoothingTimeConstant=.78;
-           frequencyData=new Uint8Array(analyser.frequencyBinCount);
+           analyser.fftSize=2048;
+           analyser.smoothingTimeConstant=.72;
+           waveformData=new Uint8Array(analyser.fftSize);
            sourceNode=audioContext.createMediaElementSource(audio);
            sourceNode.connect(analyser);
            analyser.connect(audioContext.destination);
@@ -181,13 +181,21 @@
      const animateVisualizer = () => {
        cancelAnimationFrame(visualizerFrame);
        if(!analyser||audio.paused)return;
-       analyser.getByteFrequencyData(frequencyData);
+       analyser.getByteTimeDomainData(waveformData);
+       const samplesPerBar=waveformData.length/bars.length;
        bars.forEach((line,index)=>{
-         const bin=Math.min(frequencyData.length-1,Math.floor(index*frequencyData.length/bars.length));
-         const level=frequencyData[bin]/255;
-         const height=3+level*25;
-         line.style.height=height+"px";
-         line.style.opacity=String(.48+level*.52);
+         const start=Math.floor(index*samplesPerBar);
+         const end=Math.floor((index+1)*samplesPerBar);
+         let energy=0,peak=0;
+         for(let sample=start;sample<end;sample++){
+           const amplitude=(waveformData[sample]-128)/128;
+           energy+=amplitude*amplitude;
+           peak=Math.max(peak,Math.abs(amplitude));
+         }
+         const rms=Math.sqrt(energy/Math.max(1,end-start));
+         const level=Math.min(1,Math.sqrt(rms*.7+peak*.3)*3.8);
+         line.style.height=(3+level*27)+"px";
+         line.style.opacity=String(.52+level*.48);
        });
        visualizerFrame=requestAnimationFrame(animateVisualizer);
      };
