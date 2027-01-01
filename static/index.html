@@ -203,8 +203,8 @@
          try { await audio.play(); } catch { play.textContent="Retry"; play.classList.remove("is-playing"); }
        } else audio.pause();
      });
-     audio.addEventListener("play",()=>setPlayState(true));
-     audio.addEventListener("pause",()=>setPlayState(false));
+     audio.addEventListener("play",async()=>{setPlayState(true);await setupVisualizer();if(!audio.paused)animateVisualizer();});
+     audio.addEventListener("pause",()=>{setPlayState(false);resetVisualizer();});
      audio.addEventListener("loadedmetadata",()=>{duration.textContent=formatTime(audio.duration);});
      audio.addEventListener("timeupdate",()=>{elapsed.textContent=formatTime(audio.currentTime); if(Number.isFinite(audio.duration)&&audio.duration>0) timeline.value=String(Math.round(audio.currentTime/audio.duration*1000));});
      audio.addEventListener("ended",()=>{timeline.value="0";elapsed.textContent="0:00";});
