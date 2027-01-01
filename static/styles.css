@@ -17,6 +17,6 @@
 
 /* Live audio-reactive voicemail waveform */
 .audio-visualizer{height:32px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:3px;margin:0 0 10px;overflow:hidden}
-.audio-visualizer-bar{display:block;flex:1;min-width:2px;max-width:4px;height:7px;border-radius:5px;background:#9d8266;opacity:.55;transition:height .07s linear,opacity .1s linear}
+.audio-visualizer-bar{display:block;flex:1;min-width:2px;max-width:4px;height:7px;border-radius:5px;background:linear-gradient(180deg,#ff70c8 0%,#9b7bff 48%,#48d9ed 100%);opacity:.72;box-shadow:0 0 7px rgba(126,125,255,.22);transition:height .07s linear,opacity .1s linear}
 @media(max-width:600px){.audio-visualizer{height:30px;gap:2px}.audio-visualizer-bar{max-width:4px}}
 @media(prefers-reduced-motion:reduce){.audio-visualizer-bar{transition:none}}
