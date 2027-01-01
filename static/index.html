@@ -144,7 +144,7 @@
      const note = document.createElement("p"); note.className = "audio-note"; note.textContent = item.description || "";
      copy.append(title,date,note);
      const player = document.createElement("div"); player.className = "audio-player";
-     const audio = document.createElement("audio"); audio.preload = "none"; audio.src = item.audio_url;
+     const audio = document.createElement("audio"); audio.preload = "none"; audio.crossOrigin = "anonymous"; audio.src = item.audio_url;
      audio.setAttribute("aria-label","Audio for " + title.textContent);
      const play = document.createElement("button"); play.type = "button"; play.className = "play-button"; play.innerHTML = '<svg class="play-pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path class="icon-play" d="M8 5.5v13l10-6.5z"/><path class="icon-pause" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg>'; play.setAttribute("aria-label","Play " + title.textContent);
      const setPlayState = playing => { play.classList.toggle("is-playing", playing); play.setAttribute("aria-label",(playing ? "Pause " : "Play ") + title.textContent); };
@@ -152,8 +152,50 @@
      const elapsed = document.createElement("span"); elapsed.className = "audio-time"; elapsed.textContent = "0:00";
      const duration = document.createElement("span"); duration.className = "audio-time"; duration.textContent = "—:——";
      const timeRow = document.createElement("div"); timeRow.className = "audio-time-row"; timeRow.append(elapsed,duration);
-     const bar = document.createElement("div"); bar.className = "audio-bar"; bar.append(timeline,timeRow);
+     const bar = document.createElement("div"); bar.className = "audio-bar";
+     const visualizer = document.createElement("div"); visualizer.className = "audio-visualizer"; visualizer.setAttribute("role","img"); visualizer.setAttribute("aria-label","Live waveform that responds to the voicemail audio");
+     const bars = [];
+     for(let i=0;i<36;i++){const line=document.createElement("span");line.className="audio-visualizer-bar";visualizer.append(line);bars.push(line);}
+     bar.append(visualizer,timeline,timeRow);
      player.append(play,bar,audio);
+     let audioContext=null, analyser=null, frequencyData=null, sourceNode=null, visualizerFrame=0;
+     const setupVisualizer = async () => {
+       try {
+         const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+         if(!AudioContextClass)return;
+         if(!audioContext){
+           audioContext=new AudioContextClass();
+           analyser=audioContext.createAnalyser();
+           analyser.fftSize=128;
+           analyser.smoothingTimeConstant=.78;
+           frequencyData=new Uint8Array(analyser.frequencyBinCount);
+           sourceNode=audioContext.createMediaElementSource(audio);
+           sourceNode.connect(analyser);
+           analyser.connect(audioContext.destination);
+         }
+         if(audioContext.state==="suspended")await audioContext.resume();
+       } catch(error) {
+         console.warn("Live voicemail waveform unavailable:",error);
+       }
+     };
+     const animateVisualizer = () => {
+       cancelAnimationFrame(visualizerFrame);
+       if(!analyser||audio.paused)return;
+       analyser.getByteFrequencyData(frequencyData);
+       bars.forEach((line,index)=>{
+         const bin=Math.min(frequencyData.length-1,Math.floor(index*frequencyData.length/bars.length));
+         const level=frequencyData[bin]/255;
+         const height=3+level*25;
+         line.style.height=height+"px";
+         line.style.opacity=String(.48+level*.52);
+       });
+       visualizerFrame=requestAnimationFrame(animateVisualizer);
+     };
+     const resetVisualizer = () => {
+       cancelAnimationFrame(visualizerFrame);
+       bars.forEach((line,index)=>{line.style.height=(5+(Math.sin(index*.82)+1)*3)+"px";line.style.opacity=".55";});
+     };
+     resetVisualizer();
      const formatTime = seconds => { if (!Number.isFinite(seconds)) return "—:——"; const m=Math.floor(seconds/60), s=Math.floor(seconds%60); return m+":"+String(s).padStart(2,"0"); };
      play.addEventListener("click", async () => {
        if (audio.paused) {
