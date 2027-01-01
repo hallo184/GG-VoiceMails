@@ -13,3 +13,10 @@
 
 /* Prevent browser scroll anchoring from jolting while the portrait space closes. */
 .hero{overflow-anchor:none}
+
+
+/* Live audio-reactive voicemail waveform */
+.audio-visualizer{height:32px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:3px;margin:0 0 10px;overflow:hidden}
+.audio-visualizer-bar{display:block;flex:1;min-width:2px;max-width:4px;height:7px;border-radius:5px;background:#9d8266;opacity:.55;transition:height .07s linear,opacity .1s linear}
+@media(max-width:600px){.audio-visualizer{height:30px;gap:2px}.audio-visualizer-bar{max-width:4px}}
+@media(prefers-reduced-motion:reduce){.audio-visualizer-bar{transition:none}}
