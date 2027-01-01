@@ -33,24 +33,52 @@
 <script>
 (() => {
  const portrait = document.querySelector(".ann-portrait");
- if (!portrait || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+ const photo = portrait && portrait.querySelector("img");
+ if (!portrait || !photo || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+ portrait.classList.add("ash-transition");
+ const particles = [];
+ for (let i=0;i<38;i++) {
+   const ash = document.createElement("span");
+   ash.className = "ash-particle";
+   const angle = i * 2.399963;
+   const spread = 18 + (i % 7) * 8;
+   ash.style.setProperty("--start-x", (50 + Math.cos(angle)*spread) + "%");
+   ash.style.setProperty("--start-y", (48 + Math.sin(angle)*34) + "%");
+   ash.style.setProperty("--drift-x", (Math.sin(angle*1.7)*46) + "px");
+   ash.style.setProperty("--rise-y", (-65 - (i%9)*17) + "px");
+   ash.style.setProperty("--dot-size", (2 + (i%3)) + "px");
+   portrait.append(ash);
+   particles.push(ash);
+ }
+ let fullHeight = 0;
+ const measure = () => {
+   if (!fullHeight) fullHeight = portrait.getBoundingClientRect().height;
+ };
+ const clamp = n => Math.max(0,Math.min(1,n));
  let ticking = false;
- const updatePortrait = () => {
+ const update = () => {
+   measure();
    const top = portrait.getBoundingClientRect().top;
-   const opacity = Math.max(0, Math.min(1, (top - 35) / 170));
-   portrait.style.opacity = opacity.toFixed(3);
-   portrait.style.transform = "translateY(" + ((1 - opacity) * -10) + "px)";
+   const progress = clamp((175 - top) / 230);
+   portrait.style.height = (fullHeight * (1-progress)) + "px";
+   portrait.style.marginBottom = (20 * (1-progress)) + "px";
+   photo.style.height = fullHeight + "px";
+   photo.style.opacity = String(1-progress);
+   photo.style.transform = "translate3d(0," + (-progress*24) + "px,0)";
+   portrait.style.setProperty("--ash-progress",progress);
+   particles.forEach(ash => {
+     ash.style.opacity = String(Math.sin(progress*Math.PI)*0.9);
+     ash.style.transform = "translate3d(calc(-50% + " + (parseFloat(ash.style.getPropertyValue("--drift-x"))*progress) + "px), calc(-50% + " + (parseFloat(ash.style.getPropertyValue("--rise-y"))*progress) + "px), 0) scale(" + (0.7+progress*.5) + ")";
+   });
    ticking = false;
  };
- const onScroll = () => {
-   if (!ticking) {
-     ticking = true;
-     window.requestAnimationFrame(updatePortrait);
-   }
+ const schedule = () => {
+   if (!ticking) { ticking=true; window.requestAnimationFrame(update); }
  };
- window.addEventListener("scroll", onScroll, {passive:true});
- window.addEventListener("resize", onScroll);
- updatePortrait();
+ if (photo.complete) measure(); else photo.addEventListener("load",measure,{once:true});
+ window.addEventListener("scroll",schedule,{passive:true});
+ window.addEventListener("resize",schedule);
+ schedule();
 })();
 </script>
 <script>
