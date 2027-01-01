@@ -10,3 +10,6 @@
 .play-button.is-playing .icon-play{opacity:0;transform:scale(.55) rotate(12deg)}
 .play-button.is-playing .icon-pause{opacity:1;transform:scale(1) rotate(0)}
 @media(prefers-reduced-motion:reduce){.play-button,.play-pause-icon path{transition:none!important}}
+
+/* Prevent browser scroll anchoring from jolting while the portrait space closes. */
+.hero{overflow-anchor:none}
