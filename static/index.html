@@ -78,7 +78,9 @@
  };
  const update=()=>{
    const top=portrait.getBoundingClientRect().top,p=clamp((175-top)/230);
-   const layoutProgress=clamp((p-.82)/.18);
+   // Keep the dissolve gentle, then let the portrait's space close gradually.
+   const rawLayout=clamp((-top-13)/300);
+   const layoutProgress=rawLayout*rawLayout*(3-2*rawLayout);
    portrait.style.height=(height*(1-layoutProgress))+"px";
    portrait.style.marginBottom=(20*(1-layoutProgress))+"px";
    draw(p);ticking=false;
