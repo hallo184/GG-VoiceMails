@@ -134,7 +134,8 @@
      const player = document.createElement("div"); player.className = "audio-player";
      const audio = document.createElement("audio"); audio.preload = "none"; audio.src = item.audio_url;
      audio.setAttribute("aria-label","Audio for " + title.textContent);
-     const play = document.createElement("button"); play.type = "button"; play.className = "play-button"; play.textContent = "Play"; play.setAttribute("aria-label","Play " + title.textContent);
+     const play = document.createElement("button"); play.type = "button"; play.className = "play-button"; play.innerHTML = '<svg class="play-pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path class="icon-play" d="M8 5.5v13l10-6.5z"/><path class="icon-pause" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg>'; play.setAttribute("aria-label","Play " + title.textContent);
+     const setPlayState = playing => { play.classList.toggle("is-playing", playing); play.setAttribute("aria-label",(playing ? "Pause " : "Play ") + title.textContent); };
      const timeline = document.createElement("input"); timeline.type = "range"; timeline.min = "0"; timeline.max = "1000"; timeline.value = "0"; timeline.className = "audio-progress"; timeline.setAttribute("aria-label","Seek in " + title.textContent);
      const elapsed = document.createElement("span"); elapsed.className = "audio-time"; elapsed.textContent = "0:00";
      const duration = document.createElement("span"); duration.className = "audio-time"; duration.textContent = "—:——";
@@ -144,16 +145,16 @@
      const formatTime = seconds => { if (!Number.isFinite(seconds)) return "—:——"; const m=Math.floor(seconds/60), s=Math.floor(seconds%60); return m+":"+String(s).padStart(2,"0"); };
      play.addEventListener("click", async () => {
        if (audio.paused) {
-         host.querySelectorAll("audio").forEach(other => { if (other !== audio) { other.pause(); const b=other.parentElement.querySelector(".play-button"); if(b){b.textContent="Play";b.setAttribute("aria-label","Play audio");} } });
-         try { await audio.play(); } catch { play.textContent="Retry"; }
+         host.querySelectorAll("audio").forEach(other => { if (other !== audio) { other.pause(); const b=other.parentElement.querySelector(".play-button"); if(b){b.classList.remove("is-playing");b.setAttribute("aria-label","Play audio");} } });
+         try { await audio.play(); } catch { play.textContent="Retry"; play.classList.remove("is-playing"); }
        } else audio.pause();
      });
-     audio.addEventListener("play",()=>{play.textContent="Pause";play.setAttribute("aria-label","Pause "+title.textContent);});
-     audio.addEventListener("pause",()=>{play.textContent="Play";play.setAttribute("aria-label","Play "+title.textContent);});
+     audio.addEventListener("play",()=>setPlayState(true));
+     audio.addEventListener("pause",()=>setPlayState(false));
      audio.addEventListener("loadedmetadata",()=>{duration.textContent=formatTime(audio.duration);});
      audio.addEventListener("timeupdate",()=>{elapsed.textContent=formatTime(audio.currentTime); if(Number.isFinite(audio.duration)&&audio.duration>0) timeline.value=String(Math.round(audio.currentTime/audio.duration*1000));});
      audio.addEventListener("ended",()=>{timeline.value="0";elapsed.textContent="0:00";});
-     audio.addEventListener("error",()=>{play.textContent="Retry";});
+     audio.addEventListener("error",()=>{play.textContent="Retry";play.classList.remove("is-playing");});
      timeline.addEventListener("input",()=>{if(Number.isFinite(audio.duration)&&audio.duration>0)audio.currentTime=Number(timeline.value)/1000*audio.duration;});
      card.append(copy,player); host.append(card);
    });
