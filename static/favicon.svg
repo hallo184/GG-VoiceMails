@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#f6f0e6"/>
+  <rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#dfd4c5" stroke-width="1.5"/>
+  <text x="32" y="39" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="29" letter-spacing="-2" fill="#382f28">GG</text>
+  <path d="M17 49h3m4-4v8m4-11v14m4-8v4m4-9v13m4-7v2m4-5v8m4-5v2" fill="none" stroke="#80664e" stroke-width="1.7" stroke-linecap="round"/>
+</svg>
