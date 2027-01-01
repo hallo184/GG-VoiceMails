@@ -32,6 +32,29 @@
 <footer><span>Made with love, to keep her voice close.</span><span>GG Voicemails</span></footer>
 <script>
 (() => {
+ const portrait = document.querySelector(".ann-portrait");
+ if (!portrait || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+ let ticking = false;
+ const updatePortrait = () => {
+   const top = portrait.getBoundingClientRect().top;
+   const opacity = Math.max(0, Math.min(1, (top - 35) / 170));
+   portrait.style.opacity = opacity.toFixed(3);
+   portrait.style.transform = "translateY(" + ((1 - opacity) * -10) + "px)";
+   ticking = false;
+ };
+ const onScroll = () => {
+   if (!ticking) {
+     ticking = true;
+     window.requestAnimationFrame(updatePortrait);
+   }
+ };
+ window.addEventListener("scroll", onScroll, {passive:true});
+ window.addEventListener("resize", onScroll);
+ updatePortrait();
+})();
+</script>
+<script>
+(() => {
  const API = "https://qezrkhosfxibxcwfgipz.supabase.co/functions/v1/public-voicemails";
  const API_KEY = "sb_publishable_WnCe4Pt83Zh2b0ejXGaMfA_Is-w85T7";
  const host = document.getElementById("recordings");
