@@ -35,50 +35,88 @@
  const portrait = document.querySelector(".ann-portrait");
  const photo = portrait && portrait.querySelector("img");
  if (!portrait || !photo || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
  portrait.classList.add("ash-transition");
- const particles = [];
- for (let i=0;i<38;i++) {
-   const ash = document.createElement("span");
-   ash.className = "ash-particle";
-   const angle = i * 2.399963;
-   const spread = 18 + (i % 7) * 8;
-   ash.style.setProperty("--start-x", (50 + Math.cos(angle)*spread) + "%");
-   ash.style.setProperty("--start-y", (48 + Math.sin(angle)*34) + "%");
-   ash.style.setProperty("--drift-x", (Math.sin(angle*1.7)*46) + "px");
-   ash.style.setProperty("--rise-y", (-65 - (i%9)*17) + "px");
-   ash.style.setProperty("--dot-size", (2 + (i%3)) + "px");
-   portrait.append(ash);
-   particles.push(ash);
- }
+ const canvas = document.createElement("canvas");
+ canvas.className = "ash-canvas";
+ canvas.setAttribute("aria-hidden","true");
+ portrait.append(canvas);
+ const ctx = canvas.getContext("2d");
+ let particles = [];
  let fullHeight = 0;
- const measure = () => {
-   if (!fullHeight) fullHeight = portrait.getBoundingClientRect().height;
- };
- const clamp = n => Math.max(0,Math.min(1,n));
+ let cssWidth = 0, cssHeight = 0, dpr = 1;
  let ticking = false;
+
+ const clamp = n => Math.max(0,Math.min(1,n));
+ const buildParticles = () => {
+   if (!photo.naturalWidth || !photo.naturalHeight) return;
+   const rect = portrait.getBoundingClientRect();
+   cssWidth = rect.width || portrait.clientWidth;
+   cssHeight = cssWidth * photo.naturalHeight / photo.naturalWidth;
+   fullHeight = cssHeight;
+   dpr = Math.min(window.devicePixelRatio || 1, 2);
+   canvas.width = Math.round(cssWidth*dpr);
+   canvas.height = Math.round(cssHeight*dpr);
+   canvas.style.width = cssWidth+"px";
+   canvas.style.height = cssHeight+"px";
+   const tile = 3.2;
+   const sourceScaleX = photo.naturalWidth/cssWidth;
+   const sourceScaleY = photo.naturalHeight/cssHeight;
+   particles = [];
+   let index=0;
+   for(let y=0;y<cssHeight;y+=tile){
+     for(let x=0;x<cssWidth;x+=tile){
+       const seed = index++ * 12.9898;
+       const random = v => { const n=Math.sin(seed+v*78.233)*43758.5453; return n-Math.floor(n); };
+       particles.push({
+         sx:x*sourceScaleX, sy:y*sourceScaleY,
+         sw:Math.min(tile,cssWidth-x)*sourceScaleX,
+         sh:Math.min(tile,cssHeight-y)*sourceScaleY,
+         x,y,w:Math.min(tile,cssWidth-x),h:Math.min(tile,cssHeight-y),
+         dx:(random(1)-.5)*(45+random(2)*70),
+         rise:45+random(3)*145,
+         delay:random(4)*.22,
+         spin:random(5)*2-1
+       });
+     }
+   }
+   photo.style.opacity="0";
+   draw(0);
+ };
+
+ const draw = progress => {
+   if(!ctx || !particles.length) return;
+   ctx.setTransform(dpr,0,0,dpr,0,0);
+   ctx.clearRect(0,0,cssWidth,cssHeight);
+   for(const p of particles){
+     const t=clamp((progress-p.delay)/(1-p.delay));
+     const ease=t*t*(3-2*t);
+     const alpha=1-ease*.99;
+     if(alpha<=.005) continue;
+     const driftX=p.dx*ease + Math.sin(ease*5+p.spin)*5*ease;
+     const driftY=-p.rise*ease;
+     const scale=1-ease*.18;
+     ctx.globalAlpha=alpha;
+     ctx.drawImage(photo,p.sx,p.sy,p.sw,p.sh,
+       p.x+driftX,p.y+driftY,p.w*scale,p.h*scale);
+   }
+   ctx.globalAlpha=1;
+ };
+
  const update = () => {
-   measure();
-   const top = portrait.getBoundingClientRect().top;
-   const progress = clamp((175 - top) / 230);
-   portrait.style.height = (fullHeight * (1-progress)) + "px";
-   portrait.style.marginBottom = (20 * (1-progress)) + "px";
-   photo.style.height = fullHeight + "px";
-   photo.style.opacity = String(1-progress);
-   photo.style.transform = "translate3d(0," + (-progress*24) + "px,0)";
-   portrait.style.setProperty("--ash-progress",progress);
-   particles.forEach(ash => {
-     ash.style.opacity = String(Math.sin(progress*Math.PI)*0.9);
-     ash.style.transform = "translate3d(calc(-50% + " + (parseFloat(ash.style.getPropertyValue("--drift-x"))*progress) + "px), calc(-50% + " + (parseFloat(ash.style.getPropertyValue("--rise-y"))*progress) + "px), 0) scale(" + (0.7+progress*.5) + ")";
-   });
-   ticking = false;
+   const top=portrait.getBoundingClientRect().top;
+   const progress=clamp((175-top)/230);
+   portrait.style.height=(fullHeight*(1-progress))+"px";
+   portrait.style.marginBottom=(20*(1-progress))+"px";
+   canvas.style.transform="translateY(0)";
+   draw(progress);
+   ticking=false;
  };
- const schedule = () => {
-   if (!ticking) { ticking=true; window.requestAnimationFrame(update); }
- };
- if (photo.complete) measure(); else photo.addEventListener("load",measure,{once:true});
+ const schedule=()=>{ if(!ticking){ticking=true;requestAnimationFrame(update);} };
+ const ready=()=>{buildParticles();schedule();};
+ if(photo.complete) ready(); else photo.addEventListener("load",ready,{once:true});
  window.addEventListener("scroll",schedule,{passive:true});
- window.addEventListener("resize",schedule);
- schedule();
+ window.addEventListener("resize",()=>{buildParticles();schedule();});
 })();
 </script>
 <script>
