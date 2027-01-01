@@ -32,92 +32,60 @@
 <footer><span>Made with love, to keep her voice close.</span><span>GG Voicemails</span></footer>
 <script>
 (() => {
- const portrait = document.querySelector(".ann-portrait");
- const photo = portrait && portrait.querySelector("img");
- if (!portrait || !photo || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
+ const portrait=document.querySelector(".ann-portrait");
+ const photo=portrait&&portrait.querySelector("img");
+ if(!portrait||!photo||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  portrait.classList.add("ash-transition");
- const canvas = document.createElement("canvas");
- canvas.className = "ash-canvas";
- canvas.setAttribute("aria-hidden","true");
- portrait.append(canvas);
- const ctx = canvas.getContext("2d");
- let particles = [];
- let fullHeight = 0;
- let cssWidth = 0, cssHeight = 0, dpr = 1;
- let ticking = false;
-
- const clamp = n => Math.max(0,Math.min(1,n));
- const buildParticles = () => {
-   if (!photo.naturalWidth || !photo.naturalHeight) return;
-   const rect = portrait.getBoundingClientRect();
-   cssWidth = rect.width || portrait.clientWidth;
-   cssHeight = cssWidth * photo.naturalHeight / photo.naturalWidth;
-   fullHeight = cssHeight;
-   dpr = Math.min(window.devicePixelRatio || 1, 2);
-   canvas.width = Math.round(cssWidth*dpr);
-   canvas.height = Math.round((cssHeight+180)*dpr);
-   canvas.style.width = cssWidth+"px";
-   canvas.style.height = (cssHeight+180)+"px";
-   canvas.style.top = "-180px";
-   const tile = 3.2;
-   const sourceScaleX = photo.naturalWidth/cssWidth;
-   const sourceScaleY = photo.naturalHeight/cssHeight;
-   particles = [];
-   let index=0;
-   for(let y=0;y<cssHeight;y+=tile){
-     for(let x=0;x<cssWidth;x+=tile){
-       const seed = index++ * 12.9898;
-       const random = v => { const n=Math.sin(seed+v*78.233)*43758.5453; return n-Math.floor(n); };
-       particles.push({
-         sx:x*sourceScaleX, sy:y*sourceScaleY,
-         sw:Math.min(tile,cssWidth-x)*sourceScaleX,
-         sh:Math.min(tile,cssHeight-y)*sourceScaleY,
-         x,y,w:Math.min(tile,cssWidth-x),h:Math.min(tile,cssHeight-y),
-         dx:(random(1)-.5)*(45+random(2)*70),
-         rise:45+random(3)*145,
-         delay:random(4)*.22,
-         spin:random(5)*2-1
-       });
-     }
+ const canvas=document.createElement("canvas");
+ canvas.className="ash-canvas";canvas.setAttribute("aria-hidden","true");portrait.append(canvas);
+ const ctx=canvas.getContext("2d");
+ let particles=[],width=0,height=0,dpr=1,ticking=false;
+ const clamp=n=>Math.max(0,Math.min(1,n));
+ const build=()=>{
+   if(!photo.naturalWidth||!photo.naturalHeight)return;
+   width=portrait.getBoundingClientRect().width||portrait.clientWidth;
+   height=width*photo.naturalHeight/photo.naturalWidth;
+   dpr=Math.min(window.devicePixelRatio||1,2);
+   canvas.width=Math.round(width*dpr);canvas.height=Math.round((height+190)*dpr);
+   canvas.style.width=width+"px";canvas.style.height=(height+190)+"px";canvas.style.top="-190px";
+   const sample=document.createElement("canvas");sample.width=photo.naturalWidth;sample.height=photo.naturalHeight;
+   const sampleCtx=sample.getContext("2d",{willReadFrequently:true});sampleCtx.drawImage(photo,0,0);
+   const pixels=sampleCtx.getImageData(0,0,sample.width,sample.height).data;
+   const step=2.8,scaleX=photo.naturalWidth/width,scaleY=photo.naturalHeight/height;
+   particles=[];let i=0;
+   for(let y=0;y<height;y+=step)for(let x=0;x<width;x+=step){
+     const sx=Math.min(sample.width-1,Math.floor(x*scaleX)),sy=Math.min(sample.height-1,Math.floor(y*scaleY));
+     const k=(sy*sample.width+sx)*4,a=pixels[k+3]/255;
+     if(a<.15)continue;
+     const seed=++i*12.9898,rand=n=>{const v=Math.sin(seed+n*78.233)*43758.5453;return v-Math.floor(v);};
+     particles.push({x,y,r:.65+rand(1)*1.25,color:"rgb("+pixels[k]+","+pixels[k+1]+","+pixels[k+2]+")",dx:(rand(2)-.5)*(30+rand(3)*100),rise:55+rand(4)*175,phase:rand(5)*.18});
    }
-   photo.style.opacity="0";
    draw(0);
  };
-
- const draw = progress => {
-   if(!ctx || !particles.length) return;
-   ctx.setTransform(dpr,0,0,dpr,0,0);
-   ctx.clearRect(0,0,cssWidth,cssHeight+180);
-   for(const p of particles){
-     const t=clamp((progress-p.delay)/(1-p.delay));
-     const ease=t*t*(3-2*t);
-     const alpha=1-ease*.99;
-     if(alpha<=.005) continue;
-     const driftX=p.dx*ease + Math.sin(ease*5+p.spin)*5*ease;
-     const driftY=-p.rise*ease;
-     const scale=1-ease*.18;
-     ctx.globalAlpha=alpha;
-     ctx.drawImage(photo,p.sx,p.sy,p.sw,p.sh,
-       p.x+driftX,p.y+180+driftY,p.w*scale,p.h*scale);
+ const draw=p=>{
+   if(!ctx||!width||!height)return;
+   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height+190);
+   ctx.globalAlpha=1-p;ctx.drawImage(photo,0,190,width,height);
+   for(const dot of particles){
+     const t=clamp((p-dot.phase)/(1-dot.phase)),ease=t*t*(3-2*t);
+     const alpha=Math.sin(Math.PI*p)*(.35+.65*ease);
+     if(alpha<.012)continue;
+     ctx.globalAlpha=alpha;ctx.fillStyle=dot.color;
+     ctx.beginPath();ctx.arc(dot.x+dot.dx*ease,190+dot.y-dot.rise*ease,dot.r*(1+.7*ease),0,Math.PI*2);ctx.fill();
    }
    ctx.globalAlpha=1;
  };
-
- const update = () => {
-   const top=portrait.getBoundingClientRect().top;
-   const progress=clamp((175-top)/230);
-   portrait.style.height=(fullHeight*(1-progress))+"px";
-   portrait.style.marginBottom=(20*(1-progress))+"px";
-   canvas.style.transform="translateY(0)";
-   draw(progress);
-   ticking=false;
+ const update=()=>{
+   const top=portrait.getBoundingClientRect().top,p=clamp((175-top)/230);
+   portrait.style.height=(height*(1-p))+"px";
+   portrait.style.marginBottom=(20*(1-p))+"px";
+   draw(p);ticking=false;
  };
- const schedule=()=>{ if(!ticking){ticking=true;requestAnimationFrame(update);} };
- const ready=()=>{buildParticles();schedule();};
- if(photo.complete) ready(); else photo.addEventListener("load",ready,{once:true});
+ const schedule=()=>{if(!ticking){ticking=true;requestAnimationFrame(update);}};
+ const ready=()=>{build();schedule();};
+ if(photo.complete)ready();else photo.addEventListener("load",ready,{once:true});
  window.addEventListener("scroll",schedule,{passive:true});
- window.addEventListener("resize",()=>{buildParticles();schedule();});
+ window.addEventListener("resize",()=>{build();schedule();});
 })();
 </script>
 <script>
