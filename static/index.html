@@ -78,8 +78,9 @@
  };
  const update=()=>{
    const top=portrait.getBoundingClientRect().top,p=clamp((175-top)/230);
-   portrait.style.height=(height*(1-p))+"px";
-   portrait.style.marginBottom=(20*(1-p))+"px";
+   const layoutProgress=clamp((p-.82)/.18);
+   portrait.style.height=(height*(1-layoutProgress))+"px";
+   portrait.style.marginBottom=(20*(1-layoutProgress))+"px";
    draw(p);ticking=false;
  };
  const schedule=()=>{if(!ticking){ticking=true;requestAnimationFrame(update);}};
