@@ -39,11 +39,12 @@
  const canvas=document.createElement("canvas");
  canvas.className="ash-canvas";canvas.setAttribute("aria-hidden","true");portrait.append(canvas);
  const ctx=canvas.getContext("2d");
- let particles=[],width=0,height=0,dpr=1,ticking=false;
+ let particles=[],width=0,height=0,dpr=1,ticking=false,startY=null;
  const clamp=n=>Math.max(0,Math.min(1,n));
  const build=()=>{
    if(!photo.naturalWidth||!photo.naturalHeight)return;
    width=portrait.getBoundingClientRect().width||portrait.clientWidth;
+   if(startY===null)startY=portrait.getBoundingClientRect().top+window.scrollY-175;
    height=width*photo.naturalHeight/photo.naturalWidth;
    dpr=Math.min(window.devicePixelRatio||1,2);
    canvas.width=Math.round(width*dpr);canvas.height=Math.round((height+190)*dpr);
@@ -77,9 +78,12 @@
    ctx.globalAlpha=1;
  };
  const update=()=>{
-   const top=portrait.getBoundingClientRect().top,p=clamp((175-top)/230);
-   // Keep the dissolve gentle, then let the portrait's space close gradually.
-   const rawLayout=clamp((-top-13)/300);
+   // Drive both effects from the page's scroll position, not the portrait's
+   // changing on-screen position. This prevents the layout animation feeding
+   // back into its own fade calculation and flickering at scroll thresholds.
+   const scrolled=window.scrollY-startY;
+   const p=clamp(scrolled/230);
+   const rawLayout=clamp((scrolled-188)/300);
    const layoutProgress=rawLayout*rawLayout*(3-2*rawLayout);
    portrait.style.height=(height*(1-layoutProgress))+"px";
    portrait.style.marginBottom=(20*(1-layoutProgress))+"px";
