@@ -51,6 +51,7 @@
    const sample=document.createElement("canvas");sample.width=photo.naturalWidth;sample.height=photo.naturalHeight;
    const sampleCtx=sample.getContext("2d",{willReadFrequently:true});sampleCtx.drawImage(photo,0,0);
    const pixels=sampleCtx.getImageData(0,0,sample.width,sample.height).data;
+   photo.style.opacity="0";
    const step=2.8,scaleX=photo.naturalWidth/width,scaleY=photo.naturalHeight/height;
    particles=[];let i=0;
    for(let y=0;y<height;y+=step)for(let x=0;x<width;x+=step){
